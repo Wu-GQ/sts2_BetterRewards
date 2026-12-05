@@ -1,10 +1,10 @@
-# BetterRewards
+# 更好的奖励: 更好的涅奥选项
 
 [English](README.md) | **简体中文**
 
 This repository is a fork of Jack Carlton's [customjack/sts2_BetterRewards](https://github.com/customjack/sts2_BetterRewards). Gameplay is his. This fork uses [RitsuLib](https://github.com/BAKAOLC/STS2-RitsuLib) for settings and in-run multiplayer sync. It is not the upstream project.
 
-整个玩法概念来自 [Skrelpoid](https://github.com/Skrelpoid) 的[杀戮尖塔 1 版 BetterRewards](https://steamcommunity.com/sharedfiles/filedetails/?id=1613185732)（[源码](https://github.com/Skrelpoid/BetterRewardsMod)）：用尼欧的奖励换取金币并进入特殊商店。本 fork 基于 Jack Carlton 的《杀戮尖塔 2》版本。
+整个玩法概念来自 [Skrelpoid](https://github.com/Skrelpoid) 的[杀戮尖塔 1 版 BetterRewards](https://steamcommunity.com/sharedfiles/filedetails/?id=1613185732)（[源码](https://github.com/Skrelpoid/BetterRewardsMod)）：用涅奥的奖励换取金币并进入特殊商店。本 fork 基于 Jack Carlton 的《杀戮尖塔 2》版本。
 
 欢迎提交 issue 与 pull request：Bug 反馈、平衡建议、翻译修正、新点子。反馈崩溃或联机分歧时请附上 `godot.log`。
 
@@ -115,7 +115,7 @@ RitsuLib 会把它们保存为游戏用户数据目录下的 `settings.json`。�
 `resources/` 里的内嵌图标刻意做成 256 px 并做调色板量化，因为商店按钮只把图标画在 80x80 的控件里，事件选项图标更是 60x60。新增图标后请运行 `python scripts/tools/optimize_icons.py`，加 `--check` 可只查看当前尺寸。
 
 **建议在游戏中测试：**
-1. 模组列表中能看到 BetterRewards，RitsuLib 的设置界面中能看到事件、商店刷新、随机遗物、随机物品这些滑条。
+1. 模组列表中能看到 更好的奖励: 更好的涅奥选项，RitsuLib 的设置界面中能看到事件、商店刷新、随机遗物、随机物品这些滑条。
 2. 修改「最低上一局得分」，重启后确认 `mod_data/BetterRewards/settings.json` 中的值仍然保留。
 3. 开始一局，选择开局先古之民的交易，确认生命损失和金币仍按滑条设置生效。
 4. 打开特殊商店，使用刷新、随机遗物和随机物品。花费应从设定的基础价格开始，并在每次使用后按设定的加值上涨。

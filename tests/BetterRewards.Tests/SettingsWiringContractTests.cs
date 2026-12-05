@@ -324,6 +324,40 @@ public sealed class SettingsWiringContractTests
     }
 
     [Fact]
+    public void Official_mod_name_uses_the_localized_mod_title()
+    {
+        var source = ReadSource("src", "Features", "Settings", "BetterRewardsModInfoLocalizationPatch.cs");
+        var settings = SettingsSource;
+        const string englishName = "Better Rewards: Better Neow Options";
+
+        Assert.Contains("BETTERREWARDS.mod_title", source, StringComparison.Ordinal);
+        Assert.Contains("NModInfoContainer", source, StringComparison.Ordinal);
+        Assert.Contains("NModMenuRow", source, StringComparison.Ordinal);
+        Assert.Contains("nameof(NModMenuRow._Ready)", source, StringComparison.Ordinal);
+        Assert.Contains(englishName, source, StringComparison.Ordinal);
+        Assert.Contains(englishName, settings, StringComparison.Ordinal);
+
+        foreach (var relative in new[] { "BetterRewards.json", "mod_manifest.json" })
+        {
+            using var stream = File.OpenRead(Path.Combine(RepoRoot, relative));
+            using var document = JsonDocument.Parse(stream);
+            Assert.Equal(englishName, document.RootElement.GetProperty("name").GetString());
+            Assert.Equal("BetterRewards", document.RootElement.GetProperty("id").GetString());
+        }
+
+        Assert.Equal(englishName, ReadModTitle("eng"));
+        Assert.Equal("更好的奖励: 更好的涅奥选项", ReadModTitle("zhs"));
+        Assert.Equal("更好的獎勵: 更好的涅奧選項", ReadModTitle("zht"));
+
+        foreach (var language in Languages)
+        {
+            var title = ReadModTitle(language);
+            Assert.False(string.IsNullOrWhiteSpace(title), $"{language}/settings_ui.json has an empty mod_title");
+            Assert.DoesNotContain("捏奥", title, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void Player_facing_settings_copy_does_not_mention_settings_json()
     {
         foreach (var language in Languages)
@@ -346,5 +380,12 @@ public sealed class SettingsWiringContractTests
         return document.RootElement.EnumerateObject()
             .Select(property => property.Name)
             .ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static string ReadModTitle(string language)
+    {
+        using var stream = File.OpenRead(SettingsUiPath(language));
+        using var document = JsonDocument.Parse(stream);
+        return document.RootElement.GetProperty("BETTERREWARDS.mod_title").GetString() ?? "";
     }
 }

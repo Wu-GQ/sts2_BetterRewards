@@ -1,4 +1,4 @@
-# BetterRewards
+# Better Rewards: Better Neow Options
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -115,7 +115,7 @@ It is used automatically, including by a plain `dotnet build` (that path does no
 The embedded UI icons in `resources/` are deliberately 256 px and palette-quantised, because the shop buttons draw them in 80x80 controls and the event option icon in a 60x60 one. Run `python scripts/tools/optimize_icons.py` after adding an icon, or pass `--check` to print the current sizes.
 
 **What to test in game:**
-1. The mod list shows BetterRewards, and RitsuLib's settings screen lists the Event, Shop reroll, Random relic, and Random item sliders.
+1. The mod list shows Better Rewards: Better Neow Options, and RitsuLib's settings screen lists the Event, Shop reroll, Random relic, and Random item sliders.
 2. Change Minimum Previous Score, restart, and confirm the value survived in `mod_data/BetterRewards/settings.json`.
 3. Start a run, take the opening-ancient bargain, and confirm HP loss and gold still follow the sliders.
 4. Open the special shop and use reroll, random relic, and random item. Costs should start at the configured base and rise by the configured increment after each use.

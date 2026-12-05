@@ -140,8 +140,8 @@ internal static class BetterRewardsSettings
         var randomItemCostIncrement = BindDouble(static s => s.RandomItemCostIncrement, static (s, v) => s.RandomItemCostIncrement = v);
 
         RitsuLibFramework.RegisterModSettings(ModId, page => page
-            .WithTitle(Title("BETTERREWARDS.mod_title", "Better Rewards"))
-            .WithModDisplayName(Title("BETTERREWARDS.mod_title", "Better Rewards"))
+            .WithTitle(Title("BETTERREWARDS.mod_title", "Better Rewards: Better Neow Options"))
+            .WithModDisplayName(Title("BETTERREWARDS.mod_title", "Better Rewards: Better Neow Options"))
             .WithDescription(Title("BETTERREWARDS.mod_desc", "Adds an opening-ancient bargain where you can sacrifice HP for gold, then shop in a special store with reroll, random relics, and random items."))
             .WithVisibleOnHostSurfaces(ModSettingsHostSurface.MainMenu | ModSettingsHostSurface.RunPause)
             .AddSection("event", section => section
