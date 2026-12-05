@@ -118,17 +118,17 @@ internal static class BetterRewardsShopButtonsFeature
         var rerollButton = MakeIconAction(
             "reroll",
             _rerollIconTexture,
-            () => BetterRewardsShopState.CurrentRerollCost,
+            () => PayableCost(BetterRewardsShopState.CurrentRerollCost),
             merchantInventory);
         var relicButton = MakeIconAction(
             "random_relic",
             _randomRelicIconTexture,
-            () => BetterRewardsShopState.CurrentRelicCost,
+            () => PayableCost(BetterRewardsShopState.CurrentRelicCost),
             merchantInventory);
         var randomButton = MakeIconAction(
             "random_item",
             _randomItemIconTexture,
-            () => BetterRewardsShopState.CurrentRandomItemCost,
+            () => PayableCost(BetterRewardsShopState.CurrentRandomItemCost),
             merchantInventory);
 
         buttons = new[] { rerollButton, relicButton, randomButton };
@@ -141,7 +141,7 @@ internal static class BetterRewardsShopButtonsFeature
                 return;
             }
 
-            var cost = BetterRewardsShopState.CurrentRerollCost;
+            var cost = BetterRewardsShopPricing.ApplyOfficialMerchantPrice(player, BetterRewardsShopState.CurrentRerollCost);
             ShopActionProbe.NotePress("Reroll", player, cost);
             if (player.Gold < cost)
             {
@@ -159,14 +159,14 @@ internal static class BetterRewardsShopButtonsFeature
                 return;
             }
 
-            var cost = BetterRewardsShopState.CurrentRelicCost;
+            var cost = BetterRewardsShopPricing.ApplyOfficialMerchantPrice(player, BetterRewardsShopState.CurrentRelicCost);
             ShopActionProbe.NotePress("RandomRelic", player, cost);
             if (player.Gold < cost)
             {
                 return;
             }
 
-            TaskHelper.RunSafely(DoRandomRelic(player, RefreshLabels));
+            TaskHelper.RunSafely(DoRandomRelic(player, cost, RefreshLabels));
         };
 
         randomButton.OnPressed = () =>
@@ -177,14 +177,14 @@ internal static class BetterRewardsShopButtonsFeature
                 return;
             }
 
-            var cost = BetterRewardsShopState.CurrentRandomItemCost;
+            var cost = BetterRewardsShopPricing.ApplyOfficialMerchantPrice(player, BetterRewardsShopState.CurrentRandomItemCost);
             ShopActionProbe.NotePress("RandomItem", player, cost);
             if (player.Gold < cost)
             {
                 return;
             }
 
-            TaskHelper.RunSafely(DoRandomItem(player, RefreshLabels));
+            TaskHelper.RunSafely(DoRandomItem(player, cost, RefreshLabels));
         };
 
         container.AddChild(rerollButton.Root);
@@ -464,11 +464,10 @@ internal static class BetterRewardsShopButtonsFeature
         RecordPulled(entry.Model, pulled);
     }
 
-    private static async Task DoRandomRelic(Player player, Action refreshLabels)
+    private static async Task DoRandomRelic(Player player, int cost, Action refreshLabels)
     {
-        using var probe = ShopActionProbe.Begin("RandomRelic", player, BetterRewardsShopState.CurrentRelicCost);
+        using var probe = ShopActionProbe.Begin("RandomRelic", player, cost);
 
-        var cost = BetterRewardsShopState.CurrentRelicCost;
         if (player.Gold < cost)
         {
             return;
@@ -508,11 +507,10 @@ internal static class BetterRewardsShopButtonsFeature
         refreshLabels();
     }
 
-    private static async Task DoRandomItem(Player player, Action refreshLabels)
+    private static async Task DoRandomItem(Player player, int cost, Action refreshLabels)
     {
-        using var probe = ShopActionProbe.Begin("RandomItem", player, BetterRewardsShopState.CurrentRandomItemCost);
+        using var probe = ShopActionProbe.Begin("RandomItem", player, cost);
 
-        var cost = BetterRewardsShopState.CurrentRandomItemCost;
         if (player.Gold < cost)
         {
             return;
@@ -630,6 +628,18 @@ internal static class BetterRewardsShopButtonsFeature
         {
             Log.Warn($"[BetterRewards] AnimateCardToDeck failed (non-fatal): {ex.Message}");
         }
+    }
+
+    /// <summary>
+    /// Listed BetterRewards price after official merchant discounts for the local player.
+    /// Falls back to the listed ladder when the inventory owner is not yet known.
+    /// </summary>
+    private static int PayableCost(int listedCost)
+    {
+        var player = GetLocalPlayer();
+        return player == null
+            ? listedCost
+            : BetterRewardsShopPricing.ApplyOfficialMerchantPrice(player, listedCost);
     }
 
     private static Player? GetLocalPlayer()

@@ -126,6 +126,33 @@ public sealed class DualBranchApiContractTests
     }
 
     [Fact]
+    public void MerchantEntry_is_not_subclassed()
+    {
+        // MerchantEntry's abstract surface changed between 0.111 (OnTryPurchase) and
+        // 0.113 (OnTryPurchaseInternal). A subclass compiled against 0.111 fails to
+        // load on 0.113 with TypeLoadException during ModManager.GetTypes(), before
+        // any Harmony patch runs — that is the startup crash this test guards.
+        // Official discount relics ignore the entry object, so a dummy subclass is
+        // not required: pass an existing inventory entry into the price hook.
+        var offenders = FindOffenders(@":\s*MerchantEntry\b", _ => true);
+
+        Assert.True(offenders.Count == 0,
+            "Subclassing MerchantEntry is not dual-branch safe " +
+            "(use an existing inventory entry as the price-hook token): " +
+            string.Join(", ", offenders));
+    }
+
+    [Fact]
+    public void Official_merchant_price_hook_is_still_applied()
+    {
+        var source = File.ReadAllText(
+            Path.Combine(RepoRoot, "src", "Features", "Shop", "BetterRewardsShopPricing.cs"));
+
+        Assert.Contains("Hook.ModifyMerchantPrice", source, StringComparison.Ordinal);
+        Assert.Contains("FindInventoryFor", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Shop_sync_captures_slots_before_publishing_so_the_log_can_report_them()
     {
         // The reroll used to inline CaptureSlots as a PublishAction argument, so a throw inside

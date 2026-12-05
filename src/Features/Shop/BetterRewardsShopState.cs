@@ -26,6 +26,11 @@ internal static class BetterRewardsShopState
 
     public static int RandomItemUseCount => Counts.Get(LocalPlayerId).RandomItem;
 
+    /// <summary>
+    /// Listed prices for the local player: <c>base + increment * uses</c>, before official
+    /// merchant discounts. The gold actually charged and shown on the buttons is
+    /// <see cref="BetterRewardsShopPricing.ApplyOfficialMerchantPrice"/>.
+    /// </summary>
     public static int CurrentRerollCost => ComputeCost(
         BetterRewardsSettings.ShopRerollBaseCost,
         BetterRewardsSettings.ShopRerollCostIncrement,
