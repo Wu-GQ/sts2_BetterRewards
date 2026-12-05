@@ -73,10 +73,13 @@ internal static class BetterRewardsScoreSyncService
             return;
         }
 
-        RefreshForPlayerIds(runState.Players.Select(player => player.NetId), source);
+        RefreshForPlayerIds(
+            runState.Players.Select(player => player.NetId),
+            source,
+            PreviousRunScoreService.TryGetModeName(runState));
     }
 
-    public static void RefreshForPlayerIds(IEnumerable<ulong> playerIds, string source)
+    public static void RefreshForPlayerIds(IEnumerable<ulong> playerIds, string source, string? gameModeName = null)
     {
         ArgumentNullException.ThrowIfNull(playerIds);
 
@@ -99,7 +102,7 @@ internal static class BetterRewardsScoreSyncService
         }
 
         var signature = PreviousRunScoreService.BuildPlayerSignature(playerIdList);
-        var score = PreviousRunScoreService.ResolveLatestMatchingScoreForPlayers(playerIdList);
+        var score = PreviousRunScoreService.ResolveLatestMatchingScoreForPlayers(playerIdList, gameModeName);
         CacheAndBroadcast(netService, signature, score, source);
     }
 
@@ -168,7 +171,9 @@ internal static class BetterRewardsScoreSyncService
             return;
         }
 
-        var score = PreviousRunScoreService.ResolveLatestMatchingScoreForPlayers(playerIdList);
+        var score = PreviousRunScoreService.ResolveLatestMatchingScoreForPlayers(
+            playerIdList,
+            PreviousRunScoreService.TryGetModeName(RunManager.Instance?.DebugOnlyGetState()));
         lock (Sync)
         {
             _cachedPlayerSignature = playerSignature;

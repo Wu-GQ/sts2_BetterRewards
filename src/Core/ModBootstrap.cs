@@ -7,7 +7,7 @@ namespace BetterRewards.Core;
 public static class ModBootstrap
 {
     private const string HarmonyId = "betterrewards.harmony";
-    private const string BuildMarker = "2026-12-05-localized-mod-title";
+    private const string BuildMarker = "2026-12-05-score-by-game-mode";
 
     private static bool _initialized;
 

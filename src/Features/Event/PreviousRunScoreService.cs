@@ -8,9 +8,9 @@ using MegaCrit.Sts2.Core.Saves;
 namespace BetterRewards.Features.Event;
 
 /// <summary>
-/// Resolves the score from the most recent run whose player-id set exactly matches the current run.
-/// In multiplayer, clients prefer the host-provided cached score and only fall back locally if it has
-/// not arrived yet.
+/// Resolves the score from the most recent run whose player-id set and game mode both match
+/// the current run. In multiplayer, clients prefer the host-provided cached score and only
+/// fall back locally if it has not arrived yet.
 /// </summary>
 internal static class PreviousRunScoreService
 {
@@ -26,7 +26,25 @@ internal static class PreviousRunScoreService
         return string.Join(",", playerIds.Distinct().OrderBy(id => id));
     }
 
-    public static int ResolveLatestMatchingScoreForPlayers(IEnumerable<ulong> playerIds)
+    public static string? TryGetModeName(IRunState? runState)
+    {
+        if (runState == null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return runState.GameMode.ToString();
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"[BetterRewards] Could not read the current run's game mode: {ex.Message}");
+            return null;
+        }
+    }
+
+    public static int ResolveLatestMatchingScoreForPlayers(IEnumerable<ulong> playerIds, string? gameModeName = null)
     {
         var signature = BuildPlayerSignature(playerIds);
         if (string.IsNullOrWhiteSpace(signature))
@@ -35,7 +53,7 @@ internal static class PreviousRunScoreService
         }
 
         var inMemoryHistory = RunManager.Instance?.History;
-        if (inMemoryHistory != null && MatchesPlayerSignature(inMemoryHistory, signature))
+        if (inMemoryHistory != null && MatchesPreviousRun(inMemoryHistory, signature, gameModeName))
         {
             return CalculateFromHistory(inMemoryHistory);
         }
@@ -53,7 +71,8 @@ internal static class PreviousRunScoreService
                          .OrderByDescending(candidate => candidate, StringComparer.Ordinal))
             {
                 var result = SaveManager.Instance!.LoadRunHistory(name);
-                if (!result.Success || result.SaveData == null || !MatchesPlayerSignature(result.SaveData, signature))
+                if (!result.Success || result.SaveData == null ||
+                    !MatchesPreviousRun(result.SaveData, signature, gameModeName))
                 {
                     continue;
                 }
@@ -78,6 +97,7 @@ internal static class PreviousRunScoreService
         }
 
         var signature = BuildPlayerSignature(resolvedRunState.Players.Select(player => player.NetId));
+        var modeName = TryGetModeName(resolvedRunState);
         if (resolvedRunState.Players.Count > 1)
         {
             if (BetterRewardsScoreSyncService.TryGetCachedScore(resolvedRunState, out var cachedScore))
@@ -85,7 +105,9 @@ internal static class PreviousRunScoreService
                 return cachedScore;
             }
 
-            var localScore = ResolveLatestMatchingScoreForPlayers(resolvedRunState.Players.Select(player => player.NetId));
+            var localScore = ResolveLatestMatchingScoreForPlayers(
+                resolvedRunState.Players.Select(player => player.NetId),
+                modeName);
             var netService = RunManager.Instance?.NetService;
             if (netService is { IsConnected: true, Type: NetGameType.Host })
             {
@@ -95,7 +117,32 @@ internal static class PreviousRunScoreService
             return localScore;
         }
 
-        return ResolveLatestMatchingScoreForPlayers(resolvedRunState.Players.Select(player => player.NetId));
+        return ResolveLatestMatchingScoreForPlayers(
+            resolvedRunState.Players.Select(player => player.NetId),
+            modeName);
+    }
+
+    private static bool MatchesPreviousRun(RunHistory history, string signature, string? gameModeName)
+    {
+        if (!MatchesPlayerSignature(history, signature))
+        {
+            return false;
+        }
+
+        return PreviousRunScoreMode.IsSameMode(gameModeName, TryGetHistoryModeName(history));
+    }
+
+    private static string? TryGetHistoryModeName(RunHistory history)
+    {
+        try
+        {
+            return history.GameMode.ToString();
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"[BetterRewards] Could not read a run history's game mode: {ex.Message}");
+            return null;
+        }
     }
 
     private static bool MatchesPlayerSignature(RunHistory history, string signature)

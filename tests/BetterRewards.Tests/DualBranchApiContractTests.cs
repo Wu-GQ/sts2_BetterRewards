@@ -143,6 +143,28 @@ public sealed class DualBranchApiContractTests
     }
 
     [Fact]
+    public void GameMode_members_added_after_0_111_are_not_referenced_by_name()
+    {
+        // 0.111's GameMode enum has Custom = 3 and no Dread/Blitz. Compiling GameMode.Dread
+        // against that reference fails, and comparing the integer 3 would treat Custom as Dread.
+        var offenders = FindOffenders(@"GameMode\s*\.\s*(Dread|Blitz)\b", _ => true);
+        Assert.True(offenders.Count == 0,
+            "Use GameMode.ToString() names instead of GameMode.Dread/Blitz: " +
+            string.Join(", ", offenders));
+    }
+
+    [Fact]
+    public void Previous_run_score_filters_history_by_game_mode_name()
+    {
+        var source = File.ReadAllText(
+            Path.Combine(RepoRoot, "src", "Features", "Event", "PreviousRunScoreService.cs"));
+
+        Assert.Contains("history.GameMode.ToString()", source, StringComparison.Ordinal);
+        Assert.Contains("runState.GameMode.ToString()", source, StringComparison.Ordinal);
+        Assert.Contains("PreviousRunScoreMode.IsSameMode", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Official_merchant_price_hook_is_still_applied()
     {
         var source = File.ReadAllText(

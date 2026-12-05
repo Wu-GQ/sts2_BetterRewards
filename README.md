@@ -13,7 +13,8 @@ The original mod is MIT licensed. Copyright (c) 2026 Jack Carlton. See [LICENSE]
 Adds a bargain on the opening ancient where you can sacrifice HP for gold, then spend it in a special shop.
 
 **Features:**
-- On the opening ancient, choose how much HP to sacrifice for gold
+- On the opening ancient, choose how much HP to sacrifice for gold (the gold amount uses your last run in the same game mode)
+
 - Special shop with extra actions:
   - **Reroll Shop** — replace the merchant stock with a fresh roll
   - **Random Relic** — buy a random relic at a base price that increases by a fixed amount after each purchase
@@ -117,7 +118,7 @@ The embedded UI icons in `resources/` are deliberately 256 px and palette-quanti
 **What to test in game:**
 1. The mod list shows Better Rewards: Better Neow Options, and RitsuLib's settings screen lists the Event, Shop reroll, Random relic, and Random item sliders.
 2. Change Minimum Previous Score, restart, and confirm the value survived in `mod_data/BetterRewards/settings.json`.
-3. Start a run, take the opening-ancient bargain, and confirm HP loss and gold still follow the sliders.
+3. Start a run, take the opening-ancient bargain, and confirm HP loss and gold still follow the sliders. After a high-score Standard run, a new Blitz run should not inherit that score; a first Blitz run should sit on Minimum Previous Score.
 4. Open the special shop and use reroll, random relic, and random item. Costs should start at the configured base and rise by the configured increment after each use.
 5. In a multiplayer run, confirm clients use the host's sacrifice and shop-price settings. Local settings files on clients should stay unchanged.
 
