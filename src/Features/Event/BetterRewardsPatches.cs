@@ -1,3 +1,4 @@
+using BetterRewards.Core;
 using BetterRewards.Features.Settings;
 using BetterRewards.Features.Multiplayer;
 using BetterRewards.Features.Shop;
@@ -241,35 +242,48 @@ internal static class OpeningAncientOptionsPatch
 
     internal static async Task TryEnterPendingMerchantRoom(string source)
     {
-        var runManager = RunManager.Instance;
-        var runState = runManager.DebugOnlyGetState();
-        if (!IsCurrentOpeningAncientRoom(runState))
-        {
-            return;
-        }
-
-        var synchronizer = runManager.EventSynchronizer;
-        if (synchronizer == null || synchronizer.Events.Count == 0 || synchronizer.Events.Any(@event => !BetterRewardsOpeningShopTransitionState.IsEventReadyForMerchantTransition(@event)))
-        {
-            return;
-        }
-
-        if (!BetterRewardsOpeningShopTransitionState.TryBeginMerchantTransition())
-        {
-            return;
-        }
-
         try
         {
-            BetterRewardsShopButtonsFeature.IsActiveShop = true;
-            Log.Info($"[BetterRewards] Entering special merchant room after the opening ancient from '{source}'.");
-            await runManager.EnterRoom(new MerchantRoom());
+            var runManager = RunManager.Instance;
+            var runState = runManager.DebugOnlyGetState();
+            if (!IsCurrentOpeningAncientRoom(runState))
+            {
+                return;
+            }
+
+            var synchronizer = runManager.EventSynchronizer;
+            if (synchronizer == null)
+            {
+                return;
+            }
+
+            var events = Sts2ApiCompat.GetSynchronizerEvents(synchronizer);
+            if (events.Count == 0 || events.Any(@event => !BetterRewardsOpeningShopTransitionState.IsEventReadyForMerchantTransition(@event)))
+            {
+                return;
+            }
+
+            if (!BetterRewardsOpeningShopTransitionState.TryBeginMerchantTransition())
+            {
+                return;
+            }
+
+            try
+            {
+                BetterRewardsShopButtonsFeature.IsActiveShop = true;
+                Log.Info($"[BetterRewards] Entering special merchant room after the opening ancient from '{source}'.");
+                await runManager.EnterRoom(new MerchantRoom());
+            }
+            catch (Exception ex)
+            {
+                BetterRewardsShopButtonsFeature.IsActiveShop = false;
+                BetterRewardsOpeningShopTransitionState.CancelMerchantTransition();
+                Log.Warn($"[BetterRewards] Failed to enter special merchant room: {ex.Message}");
+            }
         }
         catch (Exception ex)
         {
-            BetterRewardsShopButtonsFeature.IsActiveShop = false;
-            BetterRewardsOpeningShopTransitionState.CancelMerchantTransition();
-            Log.Warn($"[BetterRewards] Failed to enter special merchant room: {ex.Message}");
+            Log.Warn($"[BetterRewards] Could not start the special merchant room from '{source}': {ex.Message}");
         }
     }
 }

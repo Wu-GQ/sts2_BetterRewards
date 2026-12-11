@@ -7,7 +7,7 @@ namespace BetterRewards.Tests;
 /// STATIC CONTRACT TESTS for the one-assembly/two-branches rule.
 ///
 /// BetterRewards ships a single DLL for both the `public` branch (0.111.x) and `public-beta`
-/// (0.113.x). It is compiled against the oldest of the two, so every member whose signature
+/// (0.113+). It is compiled against the oldest of the two, so every member whose signature
 /// changed in between must be reached through <c>Sts2ApiCompat</c> reflection; a direct call
 /// binds to the 0.111 signature and throws <c>MissingMethodException</c> at runtime on beta.
 ///
@@ -119,10 +119,27 @@ public sealed class DualBranchApiContractTests
         // The rules above are only safe while these exist.
         Assert.Contains("public static IReadOnlyList<MerchantEntry> GetAllEntries(", compat, StringComparison.Ordinal);
         Assert.Contains("public static uint? TryGetEntryId(", compat, StringComparison.Ordinal);
+        Assert.Contains("public static IReadOnlyList<EventModel> GetSynchronizerEvents(", compat, StringComparison.Ordinal);
 
         // GetAllEntries must degrade to an empty list rather than propagate. It feeds the wire
         // snapshot, and a throw there aborts the whole publish, which is the bug being guarded.
         Assert.Contains("return [];", compat, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void EventSynchronizer_Events_is_only_read_through_the_compat_layer()
+    {
+        // EventSynchronizer.Events changed return type from IReadOnlyList<EventModel> on
+        // 0.111 to IEnumerable<EventModel> on 0.115. A direct getter call compiled against
+        // 0.111 cannot even JIT on 0.115, so choosing the bargain or Enter Shop faults the
+        // opening ancient and the special merchant room never opens.
+        var offenders = FindOffenders(
+            @"\b(?:synchronizer|EventSynchronizer)\s*\.\s*Events\b",
+            code => code.Contains("EventSynchronizer", StringComparison.Ordinal));
+
+        Assert.True(offenders.Count == 0,
+            "Direct EventSynchronizer.Events access found (use Sts2ApiCompat.GetSynchronizerEvents): " +
+            string.Join(", ", offenders));
     }
 
     [Fact]

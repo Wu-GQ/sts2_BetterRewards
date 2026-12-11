@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Entities.Merchant;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 
@@ -14,8 +15,8 @@ namespace BetterRewards.Core;
 /// public branch and public-beta.
 /// <para>
 /// The build targets the oldest supported game (0.111.x), so every call here must compile
-/// against 0.111 and work on 0.113 through reflection. 0.113 changed five things this mod
-/// touches:
+/// against 0.111 and work on later public-beta builds through reflection. 0.113 and 0.115
+/// changed these members this mod touches:
 /// </para>
 /// <list type="bullet">
 /// <item><c>MerchantInventory.AllEntries</c> changed from <c>IEnumerable&lt;MerchantEntry&gt;</c>
@@ -30,6 +31,11 @@ namespace BetterRewards.Core;
 ///      <c>Populate(MerchantInventory?)</c> replaced the parameterless <c>Populate()</c>.</item>
 /// <item><c>MerchantSynchronizer</c> took over per-player shop ownership from
 ///      <c>MerchantRoom.Inventories</c>.</item>
+/// <item><c>EventSynchronizer.Events</c> changed from <c>IReadOnlyList&lt;EventModel&gt;</c>
+///      to <c>IEnumerable&lt;EventModel&gt;</c> in 0.115. Same getter-return-type trap as
+///      <c>AllEntries</c>. A direct call compiled against 0.111 cannot JIT on 0.115, so the
+///      opening-ancient shop transition throws before the merchant room is entered. Read it
+///      through <see cref="GetSynchronizerEvents"/>.</item>
 /// </list>
 /// </summary>
 internal static class Sts2ApiCompat
@@ -88,6 +94,14 @@ internal static class Sts2ApiCompat
     /// </summary>
     private static readonly PropertyInfo? EntryIdProperty =
         typeof(MerchantEntry).GetProperty("Id", BindingFlags.Public | BindingFlags.Instance);
+
+    /// <summary>
+    /// <c>EventSynchronizer.Events</c>. Reflected because its return type differs per build
+    /// (<c>IEnumerable&lt;EventModel&gt;</c> on 0.115, <c>IReadOnlyList&lt;EventModel&gt;</c>
+    /// on 0.111), and a getter's return type is part of the method signature.
+    /// </summary>
+    private static readonly PropertyInfo? EventsProperty =
+        typeof(EventSynchronizer).GetProperty("Events", BindingFlags.Public | BindingFlags.Instance);
 
     /// <summary>
     /// Creates a shop card entry for either game build. The caller must still populate it with
@@ -188,6 +202,45 @@ internal static class Sts2ApiCompat
     }
 
     /// <summary>
+    /// Enumerates the event synchronizer's live events on either game build.
+    /// <para>
+    /// This is the only permitted way to read <c>EventSynchronizer.Events</c>. A direct call
+    /// compiles against the 0.111 signature (<c>IReadOnlyList&lt;EventModel&gt;</c>) and throws
+    /// <c>MissingMethodException</c> while JIT-compiling the caller on 0.115, where the
+    /// property returns <c>IEnumerable&lt;EventModel&gt;</c>. That failure is not cosmetic:
+    /// the throw happens inside <c>EventModel.SetEventState</c> / <c>FinishAfterFault</c>,
+    /// so choosing the bargain or Enter Shop faults the opening ancient and the special
+    /// merchant room never opens.
+    /// </para>
+    /// <para>
+    /// Never throws. A lookup that did not resolve, or a getter that fails, yields an empty
+    /// list and a warning. The shop-entry probe treats an empty list as "not ready yet",
+    /// which is strictly better than crashing the event.
+    /// </para>
+    /// </summary>
+    public static IReadOnlyList<EventModel> GetSynchronizerEvents(EventSynchronizer synchronizer)
+    {
+        if (EventsProperty == null)
+        {
+            Log.Warn("[BetterRewards] EventSynchronizer.Events did not resolve on this game build; " +
+                     "the special merchant room cannot be entered.");
+            return [];
+        }
+
+        try
+        {
+            return EventsProperty.GetValue(synchronizer) is IEnumerable<EventModel> events
+                ? events as IReadOnlyList<EventModel> ?? events.ToList()
+                : [];
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"[BetterRewards] Could not enumerate EventSynchronizer.Events: {ex.Message}");
+            return [];
+        }
+    }
+
+    /// <summary>
     /// The engine's own identity for a shelf item, or null on a build that has no
     /// <c>MerchantEntry.Id</c>.
     /// <para>
@@ -252,6 +305,11 @@ internal static class Sts2ApiCompat
         if (AllEntriesProperty == null)
         {
             missing.Add("entry list");
+        }
+
+        if (EventsProperty == null)
+        {
+            missing.Add("event list");
         }
 
         if (EntryIdProperty == null && HasMerchantSynchronizer)
