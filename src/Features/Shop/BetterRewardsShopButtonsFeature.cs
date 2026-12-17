@@ -6,6 +6,7 @@ using Godot;
 using MegaCrit.Sts2.addons.mega_text;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Context;
+using MegaCrit.Sts2.Core.ControllerInput;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Gold;
 using MegaCrit.Sts2.Core.Entities.Merchant;
@@ -57,6 +58,7 @@ internal static class BetterRewardsShopButtonsFeature
             if (!value)
             {
                 _activeRefreshAction = null;
+                _activeButtons = null;
             }
         }
     }
@@ -132,6 +134,8 @@ internal static class BetterRewardsShopButtonsFeature
             merchantInventory);
 
         buttons = new[] { rerollButton, relicButton, randomButton };
+        _activeButtons = buttons;
+        WireButtonGroupFocus(buttons);
 
         rerollButton.OnPressed = () =>
         {
@@ -218,6 +222,7 @@ internal static class BetterRewardsShopButtonsFeature
 
         slotsContainer.Resized += PositionContainer;
         Callable.From(PositionContainer).CallDeferred();
+        Callable.From(() => WireShopFocusNeighbors(merchantInventory, _activeButtons)).CallDeferred();
     }
 
     /// <summary>
@@ -248,8 +253,14 @@ internal static class BetterRewardsShopButtonsFeature
 
         foreach (var entry in Sts2ApiCompat.GetAllEntries(merchantInventory.Inventory))
         {
-            entry.PurchaseCompleted += (_, _) => _activeRefreshAction?.Invoke();
+            entry.PurchaseCompleted += (_, _) =>
+            {
+                _activeRefreshAction?.Invoke();
+                Callable.From(() => WireShopFocusNeighbors(merchantInventory, _activeButtons)).CallDeferred();
+            };
         }
+
+        Callable.From(() => WireShopFocusNeighbors(merchantInventory, _activeButtons)).CallDeferred();
     }
 
     internal static void ShowStockedSlots(NMerchantInventory nInventory)
@@ -263,8 +274,9 @@ internal static class BetterRewardsShopButtonsFeature
         }
     }
 
-    // Stores the most recent RefreshLabels delegate so the Initialize patch can subscribe it.
+    // Stores the most recent RefreshLabels delegate and buttons so Initialize / reroll can refresh and re-wire focus.
     private static Action? _activeRefreshAction;
+    private static ShopActionUi[]? _activeButtons;
 
     private static readonly MethodInfo? _setCardRemovalUsed =
         typeof(MerchantCardRemovalEntry).GetProperty("Used", BindingFlags.Public | BindingFlags.Instance)
@@ -362,6 +374,7 @@ internal static class BetterRewardsShopButtonsFeature
         SyncRelicSlotCache(nInventory);
 
         refreshLabels();
+        Callable.From(() => WireShopFocusNeighbors(nInventory, _activeButtons)).CallDeferred();
 
         BetterRewardsShopState.GetUseCounts(player.NetId, out var rerolls, out var relics, out var items);
         // Read the shelves before the publish so the log can state how many slots went out. An
@@ -839,6 +852,7 @@ internal static class BetterRewardsShopButtonsFeature
         var action = new TextureButton
         {
             MouseFilter = Control.MouseFilterEnum.Stop,
+            FocusMode = Control.FocusModeEnum.All,
             CustomMinimumSize = new Vector2(ActionIconSize, ActionIconSize),
             PivotOffset = new Vector2(ActionIconSize * 0.5f, ActionIconSize * 0.5f),
             IgnoreTextureSize = true,
@@ -889,23 +903,65 @@ internal static class BetterRewardsShopButtonsFeature
         var ui = new ShopActionUi(root, action, priceLabel, getCost);
 
         Tween? activeTween = null;
-        action.MouseEntered += () =>
+        var isHovered = false;
+        var isFocused = false;
+
+        void UpdateHighlight(bool highlighted)
         {
             activeTween?.Kill();
             activeTween = action.CreateTween();
-            activeTween.TweenProperty(action, "scale", ShopHoverScale, 0.08)
-                .SetEase(Tween.EaseType.Out)
-                .SetTrans(Tween.TransitionType.Back);
-            ShowHoverTip(action, id);
+            if (highlighted)
+            {
+                activeTween.TweenProperty(action, "scale", ShopHoverScale, 0.08)
+                    .SetEase(Tween.EaseType.Out)
+                    .SetTrans(Tween.TransitionType.Back);
+                ShowHoverTip(action, id);
+            }
+            else
+            {
+                activeTween.TweenProperty(action, "scale", ShopNormalScale, 0.15)
+                    .SetEase(Tween.EaseType.Out)
+                    .SetTrans(Tween.TransitionType.Expo);
+                HideHoverTip(action);
+            }
+        }
+
+        action.MouseEntered += () =>
+        {
+            isHovered = true;
+            UpdateHighlight(true);
         };
         action.MouseExited += () =>
         {
-            activeTween?.Kill();
-            activeTween = action.CreateTween();
-            activeTween.TweenProperty(action, "scale", ShopNormalScale, 0.15)
-                .SetEase(Tween.EaseType.Out)
-                .SetTrans(Tween.TransitionType.Expo);
-            HideHoverTip(action);
+            isHovered = false;
+            if (!isFocused)
+            {
+                UpdateHighlight(false);
+            }
+        };
+        action.FocusEntered += () =>
+        {
+            isFocused = true;
+            UpdateHighlight(true);
+        };
+        action.FocusExited += () =>
+        {
+            isFocused = false;
+            if (!isHovered)
+            {
+                UpdateHighlight(false);
+            }
+        };
+        action.GuiInput += (@event) =>
+        {
+            if (!action.Disabled
+                && @event is not InputEventMouse
+                && !@event.IsEcho()
+                && (@event.IsActionPressed(MegaInput.select) || @event.IsActionPressed(MegaInput.confirm)))
+            {
+                ui.OnPressed?.Invoke();
+                action.AcceptEvent();
+            }
         };
         action.Pressed += () =>
         {
@@ -916,6 +972,171 @@ internal static class BetterRewardsShopButtonsFeature
         root.AddChild(costRow);
 
         return ui;
+    }
+
+    private static void WireButtonGroupFocus(ShopActionUi[] buttons)
+    {
+        if (buttons.Length == 0)
+        {
+            return;
+        }
+
+        for (var i = 0; i < buttons.Length; i++)
+        {
+            var current = buttons[i].ActionRoot;
+            if (!GodotObject.IsInstanceValid(current) || !current.IsInsideTree())
+            {
+                continue;
+            }
+
+            var prev = buttons[(i - 1 + buttons.Length) % buttons.Length].ActionRoot;
+            var next = buttons[(i + 1) % buttons.Length].ActionRoot;
+            if (GodotObject.IsInstanceValid(prev) && prev.IsInsideTree())
+            {
+                var prevPath = prev.GetPath();
+                current.FocusNeighborTop = prevPath;
+                current.FocusPrevious = prevPath;
+            }
+
+            if (GodotObject.IsInstanceValid(next) && next.IsInsideTree())
+            {
+                var nextPath = next.GetPath();
+                current.FocusNeighborBottom = nextPath;
+                current.FocusNext = nextPath;
+            }
+
+            current.FocusNeighborLeft = current.GetPath();
+        }
+    }
+
+    private static void WireShopFocusNeighbors(NMerchantInventory merchantInventory, ShopActionUi[]? buttons)
+    {
+        if (!GodotObject.IsInstanceValid(merchantInventory) || !merchantInventory.IsInsideTree()
+            || buttons == null || buttons.Length == 0)
+        {
+            return;
+        }
+
+        var actionControls = buttons
+            .Select(static b => b.ActionRoot)
+            .Where(static c => GodotObject.IsInstanceValid(c) && c.IsInsideTree())
+            .ToArray();
+        if (actionControls.Length == 0)
+        {
+            return;
+        }
+
+        WireButtonGroupFocus(buttons);
+
+        var shopControls = new List<Control>();
+        foreach (var slot in merchantInventory.GetAllSlots())
+        {
+            if (slot is Control c && GodotObject.IsInstanceValid(c) && c.IsInsideTree()
+                && c.Visible && c.IsVisibleInTree() && c.FocusMode != Control.FocusModeEnum.None)
+            {
+                shopControls.Add(c);
+            }
+        }
+
+        var cardRemovalNode = merchantInventory.GetNodeOrNull<NMerchantCardRemoval>("%MerchantCardRemoval");
+        if (cardRemovalNode is Control cr && GodotObject.IsInstanceValid(cr) && cr.IsInsideTree()
+            && cr.Visible && cr.IsVisibleInTree() && cr.FocusMode != Control.FocusModeEnum.None
+            && !shopControls.Contains(cr))
+        {
+            shopControls.Add(cr);
+        }
+
+        if (shopControls.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var btn in actionControls)
+        {
+            var btnCenter = GetControlCenter(btn);
+            Control? bestRight = null;
+            var bestScore = float.MaxValue;
+
+            foreach (var candidate in shopControls)
+            {
+                var candidateCenter = GetControlCenter(candidate);
+                if (candidateCenter.X <= btnCenter.X)
+                {
+                    continue;
+                }
+
+                var score = MathF.Abs(candidateCenter.Y - btnCenter.Y) * 2f + (candidateCenter.X - btnCenter.X);
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    bestRight = candidate;
+                }
+            }
+
+            if (bestRight == null)
+            {
+                foreach (var candidate in shopControls)
+                {
+                    var candidateCenter = GetControlCenter(candidate);
+                    var score = MathF.Abs(candidateCenter.Y - btnCenter.Y) * 2f + MathF.Abs(candidateCenter.X - btnCenter.X);
+                    if (score < bestScore)
+                    {
+                        bestScore = score;
+                        bestRight = candidate;
+                    }
+                }
+            }
+
+            if (bestRight != null)
+            {
+                btn.FocusNeighborRight = bestRight.GetPath();
+            }
+        }
+
+        foreach (var candidate in shopControls)
+        {
+            var candidateCenter = GetControlCenter(candidate);
+            var rowTolerance = MathF.Max(candidate.Size.Y, 60f);
+            var hasLeftSibling = shopControls.Any(other =>
+            {
+                if (ReferenceEquals(other, candidate))
+                {
+                    return false;
+                }
+
+                var otherCenter = GetControlCenter(other);
+                return otherCenter.X < candidateCenter.X - 20f
+                    && MathF.Abs(otherCenter.Y - candidateCenter.Y) < rowTolerance;
+            });
+
+            if (hasLeftSibling)
+            {
+                continue;
+            }
+
+            Control? closestBtn = null;
+            var bestYDist = float.MaxValue;
+            foreach (var btn in actionControls)
+            {
+                var dist = MathF.Abs(GetControlCenter(btn).Y - candidateCenter.Y);
+                if (dist < bestYDist)
+                {
+                    bestYDist = dist;
+                    closestBtn = btn;
+                }
+            }
+
+            if (closestBtn != null)
+            {
+                candidate.FocusNeighborLeft = closestBtn.GetPath();
+            }
+        }
+    }
+
+    private static Vector2 GetControlCenter(Control control)
+    {
+        var rect = control.GetGlobalRect();
+        return rect.Position + rect.Size * 0.5f;
     }
 
     private static void ShowHoverTip(Control owner, string id)
