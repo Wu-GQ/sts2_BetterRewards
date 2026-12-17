@@ -12,5 +12,9 @@
   "BETTERREWARDS.SHOP_PENDING.desc": "The merchant waits. You will enter the special shop once everyone is finished with Neow.",
   "BETTERREWARDS.SACRIFICE.state.desc": "The merchant offers a bargain. Sacrifice HP in exchange for gold.\n\nSacrifices: {sacrificesDone}/{maxRepeats}  |  HP: {currentHp}/{maxHp}  |  Gold per sacrifice: {goldPerSacrifice}",
   "BETTERREWARDS.SACRIFICE.do.title": "Sacrifice {hpCost} HP for {goldPerSacrifice} gold",
-  "BETTERREWARDS.SACRIFICE.do.desc": "Lose {hpCost} HP and gain {goldPerSacrifice} gold. ({sacrificeIndex}/{maxRepeats})"
+  "BETTERREWARDS.SACRIFICE.do.desc": "Lose {hpCost} HP and gain {goldPerSacrifice} gold. ({sacrificeIndex}/{maxRepeats})",
+  "BETTERREWARDS.ENTER_SHOP.confirm.title": "Enter the shop directly?",
+  "BETTERREWARDS.ENTER_SHOP.confirm.desc": "You haven't traded for gold yet. Once you enter the shop, you cannot return.",
+  "BETTERREWARDS.ENTER_SHOP.confirm.cancel": "Back",
+  "BETTERREWARDS.ENTER_SHOP.confirm.ok": "Enter Shop"
 }

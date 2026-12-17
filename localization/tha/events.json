@@ -12,5 +12,9 @@
   "BETTERREWARDS.SHOP_PENDING.desc": "พ่อค้ากำลังรออยู่ คุณจะเข้าสู่ร้านค้าพิเศษเมื่อทุกคนเลือกกับนีโอเสร็จแล้ว",
   "BETTERREWARDS.SACRIFICE.state.desc": "พ่อค้าเสนอข้อแลกเปลี่ยน เสียสละ HP เพื่อแลกทอง\n\nการเสียสละ: {sacrificesDone}/{maxRepeats}  |  HP: {currentHp}/{maxHp}  |  ทองต่อการเสียสละ: {goldPerSacrifice}",
   "BETTERREWARDS.SACRIFICE.do.title": "เสียสละ {hpCost} HP เพื่อแลก {goldPerSacrifice} ทอง",
-  "BETTERREWARDS.SACRIFICE.do.desc": "เสีย {hpCost} HP และได้รับ {goldPerSacrifice} ทอง ({sacrificeIndex}/{maxRepeats})"
+  "BETTERREWARDS.SACRIFICE.do.desc": "เสีย {hpCost} HP และได้รับ {goldPerSacrifice} ทอง ({sacrificeIndex}/{maxRepeats})",
+  "BETTERREWARDS.ENTER_SHOP.confirm.title": "เข้าสู่ร้านค้าเลยหรือไม่?",
+  "BETTERREWARDS.ENTER_SHOP.confirm.desc": "คุณยังไม่ได้แลกทอง หากเข้าสู่ร้านค้าแล้วจะไม่สามารถย้อนกลับได้",
+  "BETTERREWARDS.ENTER_SHOP.confirm.cancel": "ย้อนกลับ",
+  "BETTERREWARDS.ENTER_SHOP.confirm.ok": "เข้าสู่ร้านค้า"
 }

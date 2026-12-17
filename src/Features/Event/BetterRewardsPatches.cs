@@ -21,6 +21,7 @@ using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 using System.Collections.Generic;
 using System.Reflection;
+using STS2RitsuLib.Settings;
 
 namespace BetterRewards.Features.Event;
 
@@ -207,6 +208,12 @@ internal static class OpeningAncientOptionsPatch
             "BETTERREWARDS.ENTER_SHOP",
             Array.Empty<IHoverTip>()));
 
+        if (LocalContext.IsMe(owner))
+        {
+            BetterRewardsOpeningShopTransitionState.RecordSacrificeStateShown(
+                requiresConfirm: sacrificesDone == 0 && canMore && !wouldDie && goldPerSacrifice > 0);
+        }
+
         CallSetEventState(ancient, BetterRewardsLocalization.EventString("BETTERREWARDS.SACRIFICE.state.desc", ("sacrificesDone", sacrificesDone), ("maxRepeats", maxRepeats), ("currentHp", owner.Creature.CurrentHp), ("maxHp", owner.Creature.MaxHp), ("goldPerSacrifice", goldPerSacrifice)), options);
     }
 
@@ -290,14 +297,62 @@ internal static class OpeningAncientOptionsPatch
 
 internal static class BetterRewardsOpeningShopTransitionState
 {
+    private const ulong EnterShopDebounceMs = 350;
+    private const ulong ConfirmPopupDebounceMs = 500;
     private static readonly HashSet<ulong> PendingMerchantPlayers = [];
     private static bool _merchantTransitionStarted;
+    private static ulong _lastSacrificeStateTicksMs;
+    private static ulong _lastConfirmPopupTicksMs;
+    private static bool _shouldConfirmEnterShop;
+    private static bool _enterShopConfirmed;
 
     public static void ResetForOpeningAncient()
     {
         PendingMerchantPlayers.Clear();
         _merchantTransitionStarted = false;
+        _lastSacrificeStateTicksMs = 0;
+        _lastConfirmPopupTicksMs = 0;
+        _shouldConfirmEnterShop = false;
+        _enterShopConfirmed = false;
         BetterRewardsShopButtonsFeature.IsActiveShop = false;
+    }
+
+    public static void RecordSacrificeStateShown(bool requiresConfirm)
+    {
+        _lastSacrificeStateTicksMs = Time.GetTicksMsec();
+        _shouldConfirmEnterShop = requiresConfirm;
+        if (!requiresConfirm)
+        {
+            _enterShopConfirmed = false;
+        }
+    }
+
+    public static bool IsEnterShopDebounced()
+    {
+        return _lastSacrificeStateTicksMs != 0
+            && Time.GetTicksMsec() - _lastSacrificeStateTicksMs < EnterShopDebounceMs;
+    }
+
+    public static bool ShouldConfirmEnterShop()
+    {
+        return _shouldConfirmEnterShop && !_enterShopConfirmed;
+    }
+
+    public static bool TryMarkConfirmPopupShown()
+    {
+        var now = Time.GetTicksMsec();
+        if (_lastConfirmPopupTicksMs != 0 && now - _lastConfirmPopupTicksMs < ConfirmPopupDebounceMs)
+        {
+            return false;
+        }
+
+        _lastConfirmPopupTicksMs = now;
+        return true;
+    }
+
+    public static void ConfirmEnterShop()
+    {
+        _enterShopConfirmed = true;
     }
 
     public static void MarkMerchantPending(ulong playerId)
@@ -333,6 +388,10 @@ internal static class BetterRewardsOpeningShopTransitionState
     {
         PendingMerchantPlayers.Clear();
         _merchantTransitionStarted = false;
+        _lastSacrificeStateTicksMs = 0;
+        _lastConfirmPopupTicksMs = 0;
+        _shouldConfirmEnterShop = false;
+        _enterShopConfirmed = false;
         BetterRewardsShopButtonsFeature.IsActiveShop = false;
     }
 
@@ -414,14 +473,57 @@ internal static class EventRoomOpeningAncientTransitionPatch
 internal static class BetterRewardsBlockProceedWhileMerchantPendingPatch
 {
     [HarmonyPrefix]
-    public static bool Prefix(EventOption option)
+    public static bool Prefix(NEventRoom __instance, EventOption option)
     {
-        if (!option.IsProceed || !BetterRewardsOpeningShopTransitionState.ShouldBlockProceed())
+        if (option.IsProceed && BetterRewardsOpeningShopTransitionState.ShouldBlockProceed())
+        {
+            NMapScreen.Instance?.SetTravelEnabled(enabled: false);
+            return false;
+        }
+
+        if (option.TextKey != "BETTERREWARDS.ENTER_SHOP"
+            || !OpeningAncientOptionsPatch.IsCurrentOpeningAncientRoom(RunManager.Instance?.DebugOnlyGetState()))
         {
             return true;
         }
 
-        NMapScreen.Instance?.SetTravelEnabled(enabled: false);
+        if (BetterRewardsOpeningShopTransitionState.IsEnterShopDebounced())
+        {
+            return false;
+        }
+
+        if (!BetterRewardsOpeningShopTransitionState.ShouldConfirmEnterShop())
+        {
+            return true;
+        }
+
+        var root = Engine.GetMainLoop() is SceneTree { Root: { } sceneRoot } ? sceneRoot : null;
+        if (root == null)
+        {
+            return true;
+        }
+
+        if (!BetterRewardsOpeningShopTransitionState.TryMarkConfirmPopupShown())
+        {
+            return false;
+        }
+
+        ModSettingsUiFactory.ShowStyledConfirm(
+            root,
+            BetterRewardsLocalization.EventString("BETTERREWARDS.ENTER_SHOP.confirm.title").GetFormattedText(),
+            BetterRewardsLocalization.EventString("BETTERREWARDS.ENTER_SHOP.confirm.desc").GetFormattedText(),
+            BetterRewardsLocalization.EventString("BETTERREWARDS.ENTER_SHOP.confirm.cancel").GetFormattedText(),
+            BetterRewardsLocalization.EventString("BETTERREWARDS.ENTER_SHOP.confirm.ok").GetFormattedText(),
+            confirmIsDanger: false,
+            onConfirm: () =>
+            {
+                BetterRewardsOpeningShopTransitionState.ConfirmEnterShop();
+                if (GodotObject.IsInstanceValid(__instance))
+                {
+                    __instance.OptionButtonClicked(option);
+                }
+            });
+
         return false;
     }
 }

@@ -12,5 +12,9 @@
   "BETTERREWARDS.SHOP_PENDING.desc": "商人正在等待。等所有人结束与涅奥的选择后，将进入特殊商店。",
   "BETTERREWARDS.SACRIFICE.state.desc": "商人提出一笔交易：牺牲生命以换取金币。\n\n已牺牲：{sacrificesDone}/{maxRepeats}  |  生命：{currentHp}/{maxHp}  |  每次可获得金币：{goldPerSacrifice}",
   "BETTERREWARDS.SACRIFICE.do.title": "牺牲 {hpCost} 点生命，获得 {goldPerSacrifice} 金币",
-  "BETTERREWARDS.SACRIFICE.do.desc": "失去 {hpCost} 点生命，获得 {goldPerSacrifice} 金币。（{sacrificeIndex}/{maxRepeats}）"
+  "BETTERREWARDS.SACRIFICE.do.desc": "失去 {hpCost} 点生命，获得 {goldPerSacrifice} 金币。（{sacrificeIndex}/{maxRepeats}）",
+  "BETTERREWARDS.ENTER_SHOP.confirm.title": "确定直接进入商店吗？",
+  "BETTERREWARDS.ENTER_SHOP.confirm.desc": "你还未换取金币，进入商店后将无法返回",
+  "BETTERREWARDS.ENTER_SHOP.confirm.cancel": "返回",
+  "BETTERREWARDS.ENTER_SHOP.confirm.ok": "确认进入"
 }
