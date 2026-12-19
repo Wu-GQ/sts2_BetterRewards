@@ -25,6 +25,7 @@
     <Compile Include="../../src/Features/Settings/BetterRewardsSettingsDefaults.cs" Link="Linked/BetterRewardsSettingsDefaults.cs" />
     <Compile Include="../../src/Features/Shop/BetterRewardsShopUseCount.cs" Link="Linked/BetterRewardsShopUseCount.cs" />
     <Compile Include="../../src/Features/Event/PreviousRunScoreMode.cs" Link="Linked/PreviousRunScoreMode.cs" />
+    <Compile Include="../../src/Features/Event/OpeningAncientEventCompletion.cs" Link="Linked/OpeningAncientEventCompletion.cs" />
   </ItemGroup>
 
   <ItemGroup>
