@@ -206,4 +206,18 @@ public sealed class DualBranchApiContractTests
         Assert.Contains("Slots = slots,", source, StringComparison.Ordinal);
         Assert.Contains("slots carried", source, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Shop_button_mouse_exit_always_hides_the_hover_tip()
+    {
+        // Controller support originally hid the tip on MouseExited only when !isFocused.
+        // TextureButton keeps Godot focus after the cursor leaves, so the reroll tooltip
+        // stuck. NMerchantSlot always unfocuses on MouseExited; keep that pattern.
+        var source = File.ReadAllText(
+            Path.Combine(RepoRoot, "src", "Features", "Shop", "BetterRewardsShopButtonsFeature.cs"));
+
+        Assert.DoesNotContain("if (!isFocused)", source, StringComparison.Ordinal);
+        Assert.Contains("action.MouseExited += () => UpdateHighlight(false);", source,
+            StringComparison.Ordinal);
+    }
 }

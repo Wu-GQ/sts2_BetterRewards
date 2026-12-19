@@ -903,8 +903,6 @@ internal static class BetterRewardsShopButtonsFeature
         var ui = new ShopActionUi(root, action, priceLabel, getCost);
 
         Tween? activeTween = null;
-        var isHovered = false;
-        var isFocused = false;
 
         void UpdateHighlight(bool highlighted)
         {
@@ -926,32 +924,14 @@ internal static class BetterRewardsShopButtonsFeature
             }
         }
 
-        action.MouseEntered += () =>
-        {
-            isHovered = true;
-            UpdateHighlight(true);
-        };
-        action.MouseExited += () =>
-        {
-            isHovered = false;
-            if (!isFocused)
-            {
-                UpdateHighlight(false);
-            }
-        };
-        action.FocusEntered += () =>
-        {
-            isFocused = true;
-            UpdateHighlight(true);
-        };
-        action.FocusExited += () =>
-        {
-            isFocused = false;
-            if (!isHovered)
-            {
-                UpdateHighlight(false);
-            }
-        };
+        // Same last-signal-wins wiring as NMerchantSlot.ConnectSignals: mouse and Godot
+        // focus both drive the tip, and each exit hides it immediately. Do not keep the
+        // tip alive while HasFocus() is true — TextureButton (FocusMode.All) keeps Godot
+        // focus after the cursor leaves, which is what stuck the reroll tooltip.
+        action.MouseEntered += () => UpdateHighlight(true);
+        action.MouseExited += () => UpdateHighlight(false);
+        action.FocusEntered += () => UpdateHighlight(true);
+        action.FocusExited += () => UpdateHighlight(false);
         action.GuiInput += (@event) =>
         {
             if (!action.Disabled
