@@ -33,9 +33,12 @@ namespace BetterRewards.Features.Event;
 [HarmonyPriority(Priority.Last)]
 internal static class OpeningAncientOptionsPatch
 {
-    // Cached reflection accessor for EventModel.SetEventState (protected)
+    // Cached reflection accessors for protected EventModel finish methods.
     private static readonly MethodInfo? _setEventState = typeof(EventModel)
         .GetMethod("SetEventState", BindingFlags.NonPublic | BindingFlags.Instance);
+
+    private static readonly MethodInfo? _setEventFinished = typeof(EventModel)
+        .GetMethod("SetEventFinished", BindingFlags.NonPublic | BindingFlags.Instance);
 
     [HarmonyPostfix]
     public static void Postfix(AncientEventModel __instance, ref IReadOnlyList<EventOption> __result)
@@ -240,6 +243,36 @@ internal static class OpeningAncientOptionsPatch
         _setEventState.Invoke(ancient, new object[] { description, options });
     }
 
+    internal static void FinishPendingOpeningAncientEvents(IReadOnlyList<EventModel> events)
+    {
+        foreach (var eventModel in events)
+        {
+            var pending = eventModel.Owner != null
+                && BetterRewardsOpeningShopTransitionState.IsMerchantPending(eventModel.Owner.NetId);
+            if (!OpeningAncientEventCompletion.ShouldFinishBeforeMerchantEnter(eventModel.IsFinished, pending))
+            {
+                continue;
+            }
+
+            CallSetEventFinished(eventModel, eventModel.Description);
+            Log.Info($"[BetterRewards] Finished opening ancient event for player {eventModel.Owner?.NetId} before the special merchant.");
+        }
+    }
+
+    private static void CallSetEventFinished(EventModel ancient, LocString? description)
+    {
+        var finishedDescription = description
+            ?? BetterRewardsLocalization.EventString("BETTERREWARDS.SHOP_PENDING.desc");
+        if (_setEventFinished != null)
+        {
+            _setEventFinished.Invoke(ancient, [finishedDescription]);
+            return;
+        }
+
+        // Empty options is the same finish path SetEventFinished uses internally.
+        CallSetEventState(ancient, finishedDescription, Array.Empty<EventOption>());
+    }
+
     internal static async Task TryEnterPendingMerchantRoom(string source)
     {
         try
@@ -270,6 +303,7 @@ internal static class OpeningAncientOptionsPatch
 
             try
             {
+                FinishPendingOpeningAncientEvents(events);
                 BetterRewardsShopButtonsFeature.IsActiveShop = true;
                 Log.Info($"[BetterRewards] Entering special merchant room after the opening ancient from '{source}'.");
                 await runManager.EnterRoom(new MerchantRoom());
@@ -342,14 +376,12 @@ internal static class BetterRewardsOpeningShopTransitionState
             && OpeningAncientOptionsPatch.IsCurrentOpeningAncientRoom(RunManager.Instance?.DebugOnlyGetState());
     }
 
+    public static bool IsMerchantPending(ulong playerId) => PendingMerchantPlayers.Contains(playerId);
+
     public static bool IsEventReadyForMerchantTransition(MegaCrit.Sts2.Core.Models.EventModel eventModel)
     {
-        if (eventModel.IsFinished)
-        {
-            return true;
-        }
-
-        return eventModel.Owner != null && PendingMerchantPlayers.Contains(eventModel.Owner.NetId);
+        var pending = eventModel.Owner != null && PendingMerchantPlayers.Contains(eventModel.Owner.NetId);
+        return OpeningAncientEventCompletion.IsReadyForMerchantTransition(eventModel.IsFinished, pending);
     }
 }
 
