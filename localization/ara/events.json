@@ -12,5 +12,9 @@
   "BETTERREWARDS.SHOP_PENDING.desc": "التاجر ينتظر. ستدخل المتجر الخاص بعد أن ينتهي الجميع من نيو.",
   "BETTERREWARDS.SACRIFICE.state.desc": "يعرض التاجر صفقة. ضحِّ بنقاط الصحة مقابل الذهب.\n\nالتضحيات: {sacrificesDone}/{maxRepeats}  |  الصحة: {currentHp}/{maxHp}  |  الذهب لكل تضحية: {goldPerSacrifice}",
   "BETTERREWARDS.SACRIFICE.do.title": "ضحِّ بـ {hpCost} نقطة صحة مقابل {goldPerSacrifice} ذهب",
-  "BETTERREWARDS.SACRIFICE.do.desc": "اخسر {hpCost} نقطة صحة واحصل على {goldPerSacrifice} ذهب. ({sacrificeIndex}/{maxRepeats})"
+  "BETTERREWARDS.SACRIFICE.do.desc": "اخسر {hpCost} نقطة صحة واحصل على {goldPerSacrifice} ذهب. ({sacrificeIndex}/{maxRepeats})",
+  "BETTERREWARDS.ENTER_SHOP.confirm.title": "الدخول إلى المتجر مباشرة؟",
+  "BETTERREWARDS.ENTER_SHOP.confirm.desc": "لم تقم بتبديل الذهب بعد. بمجرد دخول المتجر، لن تتمكن من العودة.",
+  "BETTERREWARDS.ENTER_SHOP.confirm.cancel": "رجوع",
+  "BETTERREWARDS.ENTER_SHOP.confirm.ok": "دخول"
 }

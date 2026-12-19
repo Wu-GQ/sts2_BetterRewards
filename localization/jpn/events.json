@@ -12,5 +12,9 @@
   "BETTERREWARDS.SHOP_PENDING.desc": "商人は待っている。全員がネオとの選択を終えると、特別なショップに入る。",
   "BETTERREWARDS.SACRIFICE.state.desc": "商人は取引を持ちかけている。HPを犠牲にしてゴールドを得る。\n\n犠牲：{sacrificesDone}/{maxRepeats}  |  HP：{currentHp}/{maxHp}  |  1回あたりのゴールド：{goldPerSacrifice}",
   "BETTERREWARDS.SACRIFICE.do.title": "{hpCost} HPを犠牲にして{goldPerSacrifice}ゴールドを得る",
-  "BETTERREWARDS.SACRIFICE.do.desc": "{hpCost} HPを失い、{goldPerSacrifice}ゴールドを得る。（{sacrificeIndex}/{maxRepeats}）"
+  "BETTERREWARDS.SACRIFICE.do.desc": "{hpCost} HPを失い、{goldPerSacrifice}ゴールドを得る。（{sacrificeIndex}/{maxRepeats}）",
+  "BETTERREWARDS.ENTER_SHOP.confirm.title": "そのままショップに入りますか？",
+  "BETTERREWARDS.ENTER_SHOP.confirm.desc": "まだゴールドを交換していません。ショップに入ると戻ることはできません。",
+  "BETTERREWARDS.ENTER_SHOP.confirm.cancel": "戻る",
+  "BETTERREWARDS.ENTER_SHOP.confirm.ok": "入る"
 }

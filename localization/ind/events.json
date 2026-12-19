@@ -12,5 +12,9 @@
   "BETTERREWARDS.SHOP_PENDING.desc": "Pedagang sedang menunggu. Kamu akan masuk ke toko khusus setelah semua selesai dengan Neow.",
   "BETTERREWARDS.SACRIFICE.state.desc": "Pedagang menawarkan tawar-menawar. Korbankan HP untuk emas.\n\nPengorbanan: {sacrificesDone}/{maxRepeats}  |  HP: {currentHp}/{maxHp}  |  Emas per pengorbanan: {goldPerSacrifice}",
   "BETTERREWARDS.SACRIFICE.do.title": "Korbankan {hpCost} HP untuk {goldPerSacrifice} emas",
-  "BETTERREWARDS.SACRIFICE.do.desc": "Kehilangan {hpCost} HP dan dapatkan {goldPerSacrifice} emas. ({sacrificeIndex}/{maxRepeats})"
+  "BETTERREWARDS.SACRIFICE.do.desc": "Kehilangan {hpCost} HP dan dapatkan {goldPerSacrifice} emas. ({sacrificeIndex}/{maxRepeats})",
+  "BETTERREWARDS.ENTER_SHOP.confirm.title": "Langsung masuk ke toko?",
+  "BETTERREWARDS.ENTER_SHOP.confirm.desc": "Kamu belum menukar emas. Setelah masuk ke toko, kamu tidak bisa kembali.",
+  "BETTERREWARDS.ENTER_SHOP.confirm.cancel": "Kembali",
+  "BETTERREWARDS.ENTER_SHOP.confirm.ok": "Masuk Toko"
 }

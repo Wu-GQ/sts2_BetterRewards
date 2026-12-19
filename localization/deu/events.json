@@ -12,5 +12,9 @@
   "BETTERREWARDS.SHOP_PENDING.desc": "Der Händler wartet. Du betrittst den besonderen Laden, sobald alle mit Neow fertig sind.",
   "BETTERREWARDS.SACRIFICE.state.desc": "Der Händler bietet einen Handel an. Opfere LP im Tausch gegen Gold.\n\nOpfer: {sacrificesDone}/{maxRepeats}  |  LP: {currentHp}/{maxHp}  |  Gold pro Opfer: {goldPerSacrifice}",
   "BETTERREWARDS.SACRIFICE.do.title": "Opfere {hpCost} LP für {goldPerSacrifice} Gold",
-  "BETTERREWARDS.SACRIFICE.do.desc": "Verliere {hpCost} LP und erhalte {goldPerSacrifice} Gold. ({sacrificeIndex}/{maxRepeats})"
+  "BETTERREWARDS.SACRIFICE.do.desc": "Verliere {hpCost} LP und erhalte {goldPerSacrifice} Gold. ({sacrificeIndex}/{maxRepeats})",
+  "BETTERREWARDS.ENTER_SHOP.confirm.title": "Direkt zum Laden gehen?",
+  "BETTERREWARDS.ENTER_SHOP.confirm.desc": "Du hast noch kein Gold eingetauscht. Sobald du den Laden betrittst, kannst du nicht zurückkehren.",
+  "BETTERREWARDS.ENTER_SHOP.confirm.cancel": "Zurück",
+  "BETTERREWARDS.ENTER_SHOP.confirm.ok": "Laden betreten"
 }

@@ -12,5 +12,9 @@
   "BETTERREWARDS.SHOP_PENDING.desc": "El mercader espera. Entrarás en la tienda especial cuando todos hayan terminado con Neow.",
   "BETTERREWARDS.SACRIFICE.state.desc": "El mercader ofrece un trato. Sacrifica PV a cambio de oro.\n\nSacrificios: {sacrificesDone}/{maxRepeats}  |  PV: {currentHp}/{maxHp}  |  Oro por sacrificio: {goldPerSacrifice}",
   "BETTERREWARDS.SACRIFICE.do.title": "Sacrifica {hpCost} PV por {goldPerSacrifice} de oro",
-  "BETTERREWARDS.SACRIFICE.do.desc": "Pierde {hpCost} PV y gana {goldPerSacrifice} de oro. ({sacrificeIndex}/{maxRepeats})"
+  "BETTERREWARDS.SACRIFICE.do.desc": "Pierde {hpCost} PV y gana {goldPerSacrifice} de oro. ({sacrificeIndex}/{maxRepeats})",
+  "BETTERREWARDS.ENTER_SHOP.confirm.title": "¿Entrar directamente a la tienda?",
+  "BETTERREWARDS.ENTER_SHOP.confirm.desc": "Aún no has canjeado oro. Una vez que entres a la tienda, no podrás volver.",
+  "BETTERREWARDS.ENTER_SHOP.confirm.cancel": "Volver",
+  "BETTERREWARDS.ENTER_SHOP.confirm.ok": "Entrar"
 }

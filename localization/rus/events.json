@@ -12,5 +12,9 @@
   "BETTERREWARDS.SHOP_PENDING.desc": "Торговец ждёт. Вы войдёте в особый магазин, когда все закончат с Нео.",
   "BETTERREWARDS.SACRIFICE.state.desc": "Торговец предлагает сделку. Пожертвуйте ОЗ в обмен на золото.\n\nЖертвы: {sacrificesDone}/{maxRepeats}  |  ОЗ: {currentHp}/{maxHp}  |  Золото за жертву: {goldPerSacrifice}",
   "BETTERREWARDS.SACRIFICE.do.title": "Пожертвовать {hpCost} ОЗ за {goldPerSacrifice} золота",
-  "BETTERREWARDS.SACRIFICE.do.desc": "Потеряйте {hpCost} ОЗ и получите {goldPerSacrifice} золота. ({sacrificeIndex}/{maxRepeats})"
+  "BETTERREWARDS.SACRIFICE.do.desc": "Потеряйте {hpCost} ОЗ и получите {goldPerSacrifice} золота. ({sacrificeIndex}/{maxRepeats})",
+  "BETTERREWARDS.ENTER_SHOP.confirm.title": "Войти в магазин сразу?",
+  "BETTERREWARDS.ENTER_SHOP.confirm.desc": "Вы ещё не обменяли золото. После входа в магазин вернуться будет нельзя.",
+  "BETTERREWARDS.ENTER_SHOP.confirm.cancel": "Назад",
+  "BETTERREWARDS.ENTER_SHOP.confirm.ok": "Войти"
 }

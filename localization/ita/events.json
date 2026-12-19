@@ -12,5 +12,9 @@
   "BETTERREWARDS.SHOP_PENDING.desc": "Il mercante attende. Entrerai nel negozio speciale quando tutti avranno finito con Neow.",
   "BETTERREWARDS.SACRIFICE.state.desc": "Il mercante offre un accordo. Sacrifica PF in cambio di oro.\n\nSacrifici: {sacrificesDone}/{maxRepeats}  |  PF: {currentHp}/{maxHp}  |  Oro per sacrificio: {goldPerSacrifice}",
   "BETTERREWARDS.SACRIFICE.do.title": "Sacrifica {hpCost} PF per {goldPerSacrifice} oro",
-  "BETTERREWARDS.SACRIFICE.do.desc": "Perdi {hpCost} PF e ottieni {goldPerSacrifice} oro. ({sacrificeIndex}/{maxRepeats})"
+  "BETTERREWARDS.SACRIFICE.do.desc": "Perdi {hpCost} PF e ottieni {goldPerSacrifice} oro. ({sacrificeIndex}/{maxRepeats})",
+  "BETTERREWARDS.ENTER_SHOP.confirm.title": "Entrare direttamente nel negozio?",
+  "BETTERREWARDS.ENTER_SHOP.confirm.desc": "Non hai ancora scambiato oro. Una volta entrato nel negozio, non potrai più tornare indietro.",
+  "BETTERREWARDS.ENTER_SHOP.confirm.cancel": "Indietro",
+  "BETTERREWARDS.ENTER_SHOP.confirm.ok": "Entra"
 }

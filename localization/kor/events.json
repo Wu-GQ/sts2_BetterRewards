@@ -12,5 +12,9 @@
   "BETTERREWARDS.SHOP_PENDING.desc": "상인이 기다리고 있습니다. 모두가 네오와의 선택을 마치면 특수 상점으로 들어갑니다.",
   "BETTERREWARDS.SACRIFICE.state.desc": "상인이 거래를 제안합니다. HP를 희생하고 골드를 얻으세요.\n\n희생: {sacrificesDone}/{maxRepeats}  |  HP: {currentHp}/{maxHp}  |  희생당 골드: {goldPerSacrifice}",
   "BETTERREWARDS.SACRIFICE.do.title": "{hpCost} HP를 희생하여 {goldPerSacrifice} 골드 획득",
-  "BETTERREWARDS.SACRIFICE.do.desc": "{hpCost} HP를 잃고 {goldPerSacrifice} 골드를 얻습니다. ({sacrificeIndex}/{maxRepeats})"
+  "BETTERREWARDS.SACRIFICE.do.desc": "{hpCost} HP를 잃고 {goldPerSacrifice} 골드를 얻습니다. ({sacrificeIndex}/{maxRepeats})",
+  "BETTERREWARDS.ENTER_SHOP.confirm.title": "바로 상점에 들어가시겠습니까?",
+  "BETTERREWARDS.ENTER_SHOP.confirm.desc": "아직 골드를 교환하지 않았습니다. 상점에 들어가면 돌아올 수 없습니다.",
+  "BETTERREWARDS.ENTER_SHOP.confirm.cancel": "뒤로",
+  "BETTERREWARDS.ENTER_SHOP.confirm.ok": "입장"
 }
