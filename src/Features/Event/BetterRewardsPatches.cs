@@ -505,7 +505,7 @@ internal static class EventRoomOpeningAncientTransitionPatch
 internal static class BetterRewardsBlockProceedWhileMerchantPendingPatch
 {
     [HarmonyPrefix]
-    public static bool Prefix(NEventRoom __instance, EventOption option)
+    public static bool Prefix(NEventRoom __instance, EventOption option, int index)
     {
         if (option.IsProceed && BetterRewardsOpeningShopTransitionState.ShouldBlockProceed())
         {
@@ -552,7 +552,7 @@ internal static class BetterRewardsBlockProceedWhileMerchantPendingPatch
                 BetterRewardsOpeningShopTransitionState.ConfirmEnterShop();
                 if (GodotObject.IsInstanceValid(__instance))
                 {
-                    __instance.OptionButtonClicked(option);
+                    __instance.OptionButtonClicked(option, index);
                 }
             });
 
